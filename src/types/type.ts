@@ -1,13 +1,26 @@
 // src/types.ts
-export type ReportStatus = 'NUEVO' | 'VISTO' | 'EN_PROCESO' | 'FINALIZADO';
 
+// Estados que puede tener un reporte
+export type ReportStatus =
+  | 'NUEVO'
+  | 'VISTO'
+  | 'EN_PROCESO'
+  | 'FINALIZADO'
+  | 'FALSO'; // añadimos 'FALSO' para el super admin
+
+// Roles disponibles en la app
+export type UserRole = 'ciudadano' | 'autoridad' | 'superadmin';
+
+// Datos de usuario autenticado
 export interface UserAuth {
-  id: string;
-  nombre: string;
+  id: string;                 // identificador único del usuario
+  name: string;               // nombre del usuario (usa siempre "name", no "nombre")
   email: string;
-  role: 'ciudadano' | 'autoridad';
-  authorityAreas?: string[]; // p.ej.: ['Infraestructura', 'Seguridad']
+  role: UserRole;
+  authorityAreas?: string[];  // p.ej.: ['Infraestructura', 'Seguridad']
 }
 
-// Mapea categoría -> área de autoridad (ajústalo a tu lógica real)
-export const categoryToArea = (category: string): string => (category || '').trim();
+// Utilidad para mapear categoría -> área de autoridad
+// (ajústalo a tu lógica real más adelante)
+export const categoryToArea = (category: string): string =>
+  (category || '').trim();

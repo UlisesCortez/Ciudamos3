@@ -11,6 +11,7 @@ import {
   Platform,
   Pressable,
   Dimensions,
+  Alert,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
@@ -19,6 +20,8 @@ import type { RootStackParamList } from '../presentation/navigator/RootNavigator
 
 import { EyeIcon, EyeOffIcon } from '../presentation/icons/icons';
 import { colors } from '../config/theme/theme';
+import { useUsers } from '../context/UsersContext';
+import type { UserAuth, UserRole } from '../types/type';
 
 const UI = {
   bg: '#F4F7FC',
@@ -32,42 +35,63 @@ const { height: SCREEN_H } = Dimensions.get('screen');
 
 const LoginScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const [rfc, setRfc] = useState('');
+  const { isBlocked } = useUsers();
+
+  const [user, setUser] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
   const onIngresar = async () => {
-    const userTrim = rfc.trim();
-    const passTrim = password.trim();
+    const username = user.trim();
+    const pass = password.trim();
 
-    // 🔐 Autoridad: Admin/admin -> ver TODOS los reportes
-    if (userTrim.toLowerCase() === 'admin' && passTrim === 'admin') {
-      const authUser = {
-        id: 'auth-001',
-        nombre: 'Administración',
-        email: 'admin@ciudamos.app',
-        role: 'autoridad' as const,
-        // 👇 comodín para ver todos los tipos/áreas en AuthorityReportsScreen
-        authorityAreas: ['*'],
-      };
-      await AsyncStorage.setItem('user', JSON.stringify(authUser));
-      await AsyncStorage.setItem('authToken', 'token-demo');
-
-      navigation.reset({ index: 0, routes: [{ name: 'AuthorityReports' }] });
+    if (!username || !pass) {
+      Alert.alert('Datos incompletos', 'Ingresa usuario y contraseña.');
       return;
     }
 
-    // 👤 Ciudadano normal
-    const citizenUser = {
-      id: `cit-${Date.now()}`,
-      nombre: userTrim || 'Ciudadano',
-      email: `${(userTrim || 'ciudadano').toLowerCase()}@ciudamos.app`,
-      role: 'ciudadano' as const,
+    // ID determinista simple para demo
+    const userId = username.toLowerCase();
+
+    // Bloqueado?
+    if (isBlocked(userId)) {
+      Alert.alert('Acceso denegado', 'Tu usuario está bloqueado por el administrador.');
+      return;
+    }
+
+    let role: UserRole = 'ciudadano';
+    let authorityAreas: string[] | undefined;
+
+    // Autoridad de demo
+    if (username === 'admin' && pass === 'admin') {
+      role = 'autoridad';
+      // '*' para ver todas las áreas (o ajusta a las que quieras)
+      authorityAreas = ['*'];
+    }
+
+    // Súper Admin de demo
+    if (username === 'root' && pass === 'root') {
+      role = 'superadmin';
+    }
+
+    const authUser: UserAuth = {
+      id: userId,
+      name: username,
+      email: `${userId}@ciudamos.app`,
+      role,
+      authorityAreas,
     };
-    await AsyncStorage.setItem('user', JSON.stringify(citizenUser));
+
+    await AsyncStorage.setItem('user', JSON.stringify(authUser));
     await AsyncStorage.setItem('authToken', 'token-demo');
 
-    navigation.reset({ index: 0, routes: [{ name: 'Tabs' }] });
+    if (role === 'superadmin') {
+      navigation.reset({ index: 0, routes: [{ name: 'SuperAdminReports' }] });
+    } else if (role === 'autoridad') {
+      navigation.reset({ index: 0, routes: [{ name: 'AuthorityReports' }] });
+    } else {
+      navigation.reset({ index: 0, routes: [{ name: 'Tabs' }] });
+    }
   };
 
   return (
@@ -92,8 +116,8 @@ const LoginScreen: React.FC = () => {
 
         <View style={styles.inputWrap}>
           <TextInput
-            value={rfc}
-            onChangeText={setRfc}
+            value={user}
+            onChangeText={setUser}
             placeholder="RFC / Usuario"
             placeholderTextColor={UI.muted}
             autoCorrect={false}

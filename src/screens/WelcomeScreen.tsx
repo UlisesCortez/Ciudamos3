@@ -46,6 +46,7 @@ const statusLabel: Record<NonNullable<ReportMarker['status']>, string> = {
   VISTO: 'Visto',
   EN_PROCESO: 'En proceso',
   FINALIZADO: 'Finalizado',
+  FALSO: 'Falso', // ⬅️ agregado
 };
 
 const statusColor: Record<NonNullable<ReportMarker['status']>, string> = {
@@ -53,6 +54,7 @@ const statusColor: Record<NonNullable<ReportMarker['status']>, string> = {
   VISTO: '#3B82F6',
   EN_PROCESO: '#F59E0B',
   FINALIZADO: '#10B981',
+  FALSO: '#EF4444', // ⬅️ agregado
 };
 
 const isValidDate = (d: Date) => !isNaN(d.getTime());
@@ -408,9 +410,7 @@ const WelcomeScreen: React.FC = () => {
       {selected && (
         <ButtonSheet onClose={() => setSelected(null)} initialHeight={PANEL_INITIAL}>
           <View style={{ padding: 16, paddingBottom: 24 }}>
-            {/* Se quita la barra manual; usa la del ButtonSheet */}
-
-            {/* ===== Encabezado del detalle con estado ===== */}
+            {/* Encabezado del detalle con estado */}
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <Text style={{ fontSize: 20, fontWeight: '800', color: '#0D1313' }}>
                 {selected?.title || 'Incidente'}
@@ -435,7 +435,7 @@ const WelcomeScreen: React.FC = () => {
               </View>
             </View>
 
-            {/* Descripción (arriba de la imagen) */}
+            {/* Descripción */}
             {!!selected.description && (
               <>
                 <Text style={styles.sectionLabel}>Descripción</Text>

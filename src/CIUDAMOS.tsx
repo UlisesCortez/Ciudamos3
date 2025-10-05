@@ -6,17 +6,20 @@ import RNBootSplash from 'react-native-bootsplash';
 import Toast from 'react-native-toast-message';
 
 import { MarkersProvider } from './context/MarkersContext';
+import { UsersProvider } from './context/UsersContext'; 
 import RootNavigator from './presentation/navigator/RootNavigator';
 
 const CIUDAMOS: React.FC = () => (
   <GestureHandlerRootView style={{ flex: 1 }}>
     <MarkersProvider>
-      <NavigationContainer onReady={() => RNBootSplash.hide({ fade: true })}>
-        <RootNavigator />
-      </NavigationContainer>
+      <UsersProvider>
+        <NavigationContainer onReady={() => RNBootSplash.hide({ fade: true })}>
+          <RootNavigator />
+        </NavigationContainer>
 
-      {/* Toast global por encima de todo */}
-      <Toast />
+        {/* Toast global por encima de todo */}
+        <Toast />
+      </UsersProvider>
     </MarkersProvider>
   </GestureHandlerRootView>
 );

@@ -14,7 +14,8 @@ import ProfileScreen from '../../screens/ProfileScreen';
 import WelcomeScreen from '../../screens/WelcomeScreen';
 import RewardsScreen from '../../screens/RewardsScreen';
 import DealsScreen from '../../screens/DealScreen';
-import AuthorityReportsScreen from '../../screens/AuthorityReportsScreen'; // ⬅️ IMPORTANTE
+import AuthorityReportsScreen from '../../screens/AuthorityReportsScreen';
+import SuperAdminReportsScreen from '../../screens/SuperAdminReportsScreen';  
 
 export type RootStackParamList = {
   // Auth
@@ -33,7 +34,7 @@ export type RootStackParamList = {
   Profile: undefined;
   DetalleReporte: { marker: Marker };
   Descuentos: undefined;
-
+  SuperAdminReports: undefined;
   // Autoridad
   AuthorityReports: undefined; // ⬅️ NUEVO: para la vista de autoridad
 };
@@ -70,6 +71,12 @@ const RootNavigator: React.FC = () => (
       name="AuthorityReports"
       component={AuthorityReportsScreen}
     />
+
+<Stack.Screen
+  name="SuperAdminReports"
+  component={SuperAdminReportsScreen}
+  options={{ headerShown: false }}
+/>
   </Stack.Navigator>
 );
 
